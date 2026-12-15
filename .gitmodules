@@ -1,0 +1,6 @@
+[submodule "subprojects/test-drive"]
+	path = subprojects/test-drive
+	url = https://github.com/fortran-lang/test-drive
+[submodule "subprojects/tblite"]
+	path = subprojects/tblite
+	url = https://github.com/pprcht/tblite.git

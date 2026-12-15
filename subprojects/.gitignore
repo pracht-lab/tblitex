@@ -1,0 +1,5 @@
+# Meson-fetched subprojects, generated redirect wraps, and .wraplock are
+# build artifacts. The pinned submodules (see .gitmodules) are tracked
+# regardless of this ignore.
+*
+!.gitignore

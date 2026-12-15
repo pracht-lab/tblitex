@@ -1,0 +1,8 @@
+option('mpi', type: 'boolean', value: false,
+       description: 'Enable MPI distributed-memory parallelisation')
+option('openmp', type: 'boolean', value: true,
+       description: 'Enable OpenMP shared-memory parallelisation')
+option('static', type: 'boolean', value: false,
+       description: 'Build a fully static binary (includes OpenMP + LAPACK runtime)')
+option('static-deps', type: 'boolean', value: false,
+       description: 'Link subprojects statically without a fully static binary')

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.build }} / gfortran-${{ matrix.gcc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [meson, cmake]
+        gcc: [13]
+        include:
+          - build: meson
+            gcc: 14
+    env:
+      FC: gfortran-${{ matrix.gcc }}
+      CC: gcc-${{ matrix.gcc }}
+      OMP_NUM_THREADS: 2
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran-${{ matrix.gcc }} gcc-${{ matrix.gcc }} \
+            libopenblas-dev ninja-build cmake
+          pip install 'meson>=1.1.0'
+
+      - name: Configure (meson)
+        if: matrix.build == 'meson'
+        run: meson setup build --buildtype=debugoptimized -Dtblite:lapack=openblas
+
+      - name: Build (meson)
+        if: matrix.build == 'meson'
+        run: meson compile -C build
+
+      - name: Test (meson)
+        if: matrix.build == 'meson'
+        run: meson test -C build --suite tblitex --print-errorlogs --timeout-multiplier 10
+
+      - name: Configure (cmake)
+        if: matrix.build == 'cmake'
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build (cmake)
+        if: matrix.build == 'cmake'
+        run: cmake --build build
+
+      - name: Test (cmake)
+        if: matrix.build == 'cmake'
+        run: ctest --test-dir build -R '^tblitex/' --output-on-failure --timeout 1200
