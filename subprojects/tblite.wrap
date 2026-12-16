@@ -1,0 +1,4 @@
+[wrap-git]
+directory = tblite
+url = https://github.com/pprcht/tblite.git
+revision = 53315cb33ad1f629de27c6c6e081df34a066c345

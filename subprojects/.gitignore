@@ -3,3 +3,4 @@
 # regardless of this ignore.
 *
 !.gitignore
+!tblite.wrap
